@@ -98,6 +98,11 @@ func ClaudeHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *typ
 		}
 	}
 
+	// 应用 Claude Prompt Cache（如果启用）
+	if info.ChannelSetting.ClaudePromptCacheEnabled {
+		service.ApplyClaudePromptCache(request, info.UserId, info.TokenId, info.ChannelSetting.IsClaudePromptCacheUserIsolationEnabled())
+	}
+
 	var requestBody io.Reader
 	if model_setting.GetGlobalSettings().PassThroughRequestEnabled || info.ChannelSetting.PassThroughBodyEnabled {
 		body, err := common.GetRequestBody(c)

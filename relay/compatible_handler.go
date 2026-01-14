@@ -114,6 +114,13 @@ func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types
 			return types.NewError(err, types.ErrorCodeConvertRequestFailed, types.ErrOptionWithSkipRetry())
 		}
 
+		// 应用 Claude Prompt Cache（如果启用且转换后的请求是 ClaudeRequest）
+		if info.ChannelSetting.ClaudePromptCacheEnabled {
+			if claudeReq, ok := convertedRequest.(*dto.ClaudeRequest); ok {
+				service.ApplyClaudePromptCache(claudeReq, info.UserId, info.TokenId, info.ChannelSetting.IsClaudePromptCacheUserIsolationEnabled())
+			}
+		}
+
 		if info.ChannelSetting.SystemPrompt != "" {
 			// 如果有系统提示，则将其添加到请求中
 			request, ok := convertedRequest.(*dto.GeneralOpenAIRequest)

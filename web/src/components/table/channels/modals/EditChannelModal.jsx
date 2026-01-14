@@ -156,6 +156,9 @@ const EditChannelModal = (props) => {
     pass_through_body_enabled: false,
     system_prompt: '',
     system_prompt_override: false,
+    // Claude Prompt Cache 配置
+    claude_prompt_cache_enabled: false,
+    claude_prompt_cache_user_isolation: true,
     settings: '',
     // 仅 Vertex: 密钥格式（存入 settings.vertex_key_type）
     vertex_key_type: 'json',
@@ -374,6 +377,8 @@ const EditChannelModal = (props) => {
     proxy: '',
     pass_through_body_enabled: false,
     system_prompt: '',
+    claude_prompt_cache_enabled: false,
+    claude_prompt_cache_user_isolation: true,
   });
   const showApiConfigCard = true; // 控制是否显示 API 配置卡片
   const getInitValues = () => ({ ...originInputs });
@@ -584,6 +589,11 @@ const EditChannelModal = (props) => {
           data.system_prompt = parsedSettings.system_prompt || '';
           data.system_prompt_override =
             parsedSettings.system_prompt_override || false;
+          // Claude Prompt Cache 配置
+          data.claude_prompt_cache_enabled =
+            parsedSettings.claude_prompt_cache_enabled || false;
+          data.claude_prompt_cache_user_isolation =
+            parsedSettings.claude_prompt_cache_user_isolation !== false; // 默认 true
         } catch (error) {
           console.error('解析渠道设置失败:', error);
           data.force_format = false;
@@ -592,6 +602,8 @@ const EditChannelModal = (props) => {
           data.pass_through_body_enabled = false;
           data.system_prompt = '';
           data.system_prompt_override = false;
+          data.claude_prompt_cache_enabled = false;
+          data.claude_prompt_cache_user_isolation = true;
         }
       } else {
         data.force_format = false;
@@ -600,6 +612,8 @@ const EditChannelModal = (props) => {
         data.pass_through_body_enabled = false;
         data.system_prompt = '';
         data.system_prompt_override = false;
+        data.claude_prompt_cache_enabled = false;
+        data.claude_prompt_cache_user_isolation = true;
       }
 
       if (data.settings) {
@@ -974,6 +988,8 @@ const EditChannelModal = (props) => {
       pass_through_body_enabled: false,
       system_prompt: '',
       system_prompt_override: false,
+      claude_prompt_cache_enabled: false,
+      claude_prompt_cache_user_isolation: true,
     });
     // 重置密钥模式状态
     setKeyMode('append');
@@ -1301,6 +1317,8 @@ const EditChannelModal = (props) => {
       pass_through_body_enabled: localInputs.pass_through_body_enabled || false,
       system_prompt: localInputs.system_prompt || '',
       system_prompt_override: localInputs.system_prompt_override || false,
+      claude_prompt_cache_enabled: localInputs.claude_prompt_cache_enabled || false,
+      claude_prompt_cache_user_isolation: localInputs.claude_prompt_cache_user_isolation !== false,
     };
     localInputs.setting = JSON.stringify(channelExtraSettings);
 
@@ -1352,6 +1370,8 @@ const EditChannelModal = (props) => {
     delete localInputs.pass_through_body_enabled;
     delete localInputs.system_prompt;
     delete localInputs.system_prompt_override;
+    delete localInputs.claude_prompt_cache_enabled;
+    delete localInputs.claude_prompt_cache_user_isolation;
     delete localInputs.is_enterprise_account;
     // 顶层的 vertex_key_type 不应发送给后端
     delete localInputs.vertex_key_type;
@@ -3274,6 +3294,44 @@ const EditChannelModal = (props) => {
                         '如果用户请求中包含系统提示词，则使用此设置拼接到用户的系统提示词前面',
                       )}
                     />
+
+                    {/* Claude Prompt Cache 配置 - 仅对 Claude 渠道显示 */}
+                    {inputs.type === 14 && (
+                      <>
+                        <Form.Switch
+                          field='claude_prompt_cache_enabled'
+                          label={t('Claude Prompt Cache')}
+                          checkedText={t('开')}
+                          uncheckedText={t('关')}
+                          onChange={(value) =>
+                            handleChannelSettingsChange(
+                              'claude_prompt_cache_enabled',
+                              value,
+                            )
+                          }
+                          extraText={t(
+                            '启用后将自动为请求添加缓存标记，可降低约 90% 的重复输入成本',
+                          )}
+                        />
+                        {inputs.claude_prompt_cache_enabled && (
+                          <Form.Switch
+                            field='claude_prompt_cache_user_isolation'
+                            label={t('用户缓存隔离')}
+                            checkedText={t('开')}
+                            uncheckedText={t('关')}
+                            onChange={(value) =>
+                              handleChannelSettingsChange(
+                                'claude_prompt_cache_user_isolation',
+                                value,
+                              )
+                            }
+                            extraText={t(
+                              '启用后不同用户的缓存将完全隔离，避免多租户环境下的缓存污染',
+                            )}
+                          />
+                        )}
+                      </>
+                    )}
                   </Card>
                 </div>
               </div>
