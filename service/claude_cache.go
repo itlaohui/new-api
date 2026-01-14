@@ -69,16 +69,14 @@ func processSystemForCache(system any, userId int, tokenId int, enableUserIsolat
 		systemMessages = make([]dto.ClaudeMediaMessage, len(s))
 		copy(systemMessages, s)
 
-		// 如果启用用户隔离，在第一个文本消息前添加前缀
+		// 如果启用用户隔离，在最前面插入一个新的 text block 作为前缀
 		if enableUserIsolation {
 			prefix := generateUserIsolationPrefix(userId, tokenId)
-			for i := range systemMessages {
-				if systemMessages[i].Type == "text" && systemMessages[i].Text != nil {
-					newText := prefix + *systemMessages[i].Text
-					systemMessages[i].Text = &newText
-					break
-				}
+			prefixMessage := dto.ClaudeMediaMessage{
+				Type: "text",
+				Text: common.GetPointer(prefix),
 			}
+			systemMessages = append([]dto.ClaudeMediaMessage{prefixMessage}, systemMessages...)
 		}
 
 		// 为最后一个消息添加缓存控制

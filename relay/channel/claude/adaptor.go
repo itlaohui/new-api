@@ -68,6 +68,20 @@ func (a *Adaptor) GetRequestURL(info *relaycommon.RelayInfo) (string, error) {
 func CommonClaudeHeadersOperation(c *gin.Context, req *http.Header, info *relaycommon.RelayInfo) {
 	// common headers operation
 	anthropicBeta := c.Request.Header.Get("anthropic-beta")
+
+	// 如果启用了 prompt cache，需要添加 prompt-caching beta 头部
+	if info.ChannelSetting.ClaudePromptCacheEnabled {
+		promptCachingBeta := "prompt-caching-2024-07-31"
+		if anthropicBeta != "" {
+			// 检查是否已经包含 prompt-caching
+			if !strings.Contains(anthropicBeta, "prompt-caching") {
+				anthropicBeta = anthropicBeta + "," + promptCachingBeta
+			}
+		} else {
+			anthropicBeta = promptCachingBeta
+		}
+	}
+
 	if anthropicBeta != "" {
 		req.Set("anthropic-beta", anthropicBeta)
 	}
